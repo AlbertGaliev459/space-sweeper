@@ -1,6 +1,3 @@
-/* ==============================================================
-   ИГРА — Canvas + requestAnimationFrame
-   ============================================================== */
 const Game = (() => {
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
@@ -270,7 +267,8 @@ function spawnObject() {
       const gunId = StyleEffects.getActiveGun();
       const gun = StyleEffects.getGunConfig();
       
-           // --- ЛАЗЕР (Оружие 4) ---
+      // --- ЛАЗЕР (Оружие 4) ---
+            // --- ЛАЗЕР (Оружие 4) ---
       if (gunId === 4) {
         // Если кнопка не зажата — выключаем луч
         if (!keys['Space'] && !keys['MouseLeft']) {
@@ -1446,8 +1444,9 @@ function spawnObject() {
       }
       ctx.restore();
     }
-    
-            // === Отрисовка лазерного луча ===
+      
+          // === Отрисовка лазерного луча ===
+        // === Отрисовка лазерного луча ===
     if (laserBeam) {
       const x2 = W + 100;
       const y2 = laserBeam.y1;
