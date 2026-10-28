@@ -53,10 +53,44 @@
 
     <!-- ═══ МЕНЮ ═══ -->
     <div class="screen menu-screen" id="screen-menu">
-      <div class="menu-logo">
-        [ ЛОГОТИП ]
-        <div class="sub">КОСМИЧЕСКИЙ УБОРЩИК</div>
+                  <div class="menu-logo custom-logo">
+        <svg width="320" height="140" viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <!-- Фон-подложка (чтобы точно ничего не обрезалось) -->
+          <rect x="0" y="0" width="320" height="140" fill="transparent" />
+          
+          <!-- Меч (Rebellion) по центру -->
+          <g transform="translate(160, 70)">
+            <!-- Рукоять -->
+            <rect x="-4" y="15" width="8" height="20" fill="#555" />
+            <rect x="-10" y="35" width="20" height="4" fill="#333" />
+            <circle cx="0" cy="39" r="4" fill="#ff3344" />
+            
+            <!-- Гарда -->
+            <path d="M -25 15 Q 0 25 25 15 L 20 10 Q 0 18 -20 10 Z" fill="#888" />
+            
+            <!-- Клинок -->
+            <path d="M -5 12 L 0 -35 L 5 12 Z" fill="#e8e8e8" />
+            <path d="M -2 8 L -2 -25" stroke="#fff" stroke-width="1.5" opacity="0.8" />
+          </g>
+
+          <!-- Текст: КОСМИЧЕСКИЙ (Сдвинут влево для компенсации tracking) -->
+          <text x="155" y="25" font-family="Impact, Arial Black, sans-serif" font-size="24" fill="#ff3344" text-anchor="middle" letter-spacing="3" style="text-shadow: 0 0 10px rgba(255,51,68,0.8);">КОСМИЧЕСКИЙ</text>
+          
+          <!-- Декоративные линии вокруг верхнего слова -->
+          <line x1="10" y1="25" x2="45" y2="25" stroke="#ff3344" stroke-width="2" opacity="0.6"/>
+          <line x1="270" y1="25" x2="305" y2="25" stroke="#ff3344" stroke-width="2" opacity="0.6"/>
+
+          <!-- Текст: УБОРЩИК (Сдвинут влево для компенсации tracking) -->
+          <text x="150" y="125" font-family="Courier New, monospace" font-size="28" font-weight="bold" fill="#7fdcff" text-anchor="middle" letter-spacing="6" style="text-shadow: 0 0 15px rgba(127,220,255,0.8);">УБОРЩИК</text>
+
+          <!-- Декоративные линии вокруг нижнего слова -->
+          <line x1="15" y1="125" x2="40" y2="125" stroke="#7fdcff" stroke-width="2" opacity="0.6"/>
+          <line x1="260" y1="125" x2="305" y2="125" stroke="#7fdcff" stroke-width="2" opacity="0.6"/>
+          
+        </svg>
+        <div class="sub">DMC EDITION</div>
       </div>
+
       <div class="menu-buttons">
         <button class="btn primary" data-action="play">▶  ИГРАТЬ</button>
         <button class="btn" data-action="settings-from-menu">⚙  НАСТРОЙКИ</button>
@@ -73,6 +107,13 @@
         <div class="hud-lives" id="lives">❤❤❤</div>
         <div class="hud-score">ОЧКИ: <span id="score">0</span></div>
         <button class="hud-pause" data-action="pause">⏸  ESC</button>
+      </div>
+            <div class="laser-hud-top" id="laserHudTop">
+        <span class="laser-icon">🔥</span>
+        <div class="laser-bar-bg">
+          <div class="laser-bar-fill" id="laserBarFill"></div>
+        </div>
+        <span class="laser-text" id="laserText">0%</span>
       </div>
       <div class="canvas-wrap">
         <canvas id="gameCanvas"></canvas>
@@ -98,9 +139,6 @@
         <div class="buff" id="buff-magnet">🧲 Магнит: —</div>
         <div class="buff" id="buff-shield">🛡 Щит: —</div>
                 <div class="buff" id="buff-sword">⚔️ Меч: —</div>
-        <div class="buff laser-heat-buff" id="buff-laser" style="display:none;">
-          🔥 Лазер: <span id="laserHeatText">0%</span>
-          <div class="laser-heat-bar"><div class="laser-heat-fill" id="laserHeatFill"></div></div>
         </div>
       </div>
     </div>

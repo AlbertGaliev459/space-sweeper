@@ -128,26 +128,44 @@ html, body {
     radial-gradient(circle at 80% 60%, #ddd 1px, transparent 1px) 0 0 / 80px 80px,
     var(--bg-card);
 }
-.menu-logo {
-  text-align: center;
-  padding: 0.8em 1.5em;
-  border: 2px dashed var(--border-mid);
-  background: var(--bg-panel-2);
-  color: var(--text-mid);
-  font-size: 1.5em;
-  font-weight: bold;
-  margin-bottom: 1em;
-}
-.menu-logo .sub {
-  font-size: 0.6em; font-weight: normal;
-  color: var(--text-soft); margin-top: 4px;
-}
-.menu-buttons {
-  display: flex; flex-direction: column;
-  gap: 0.6em;
-  width: min(100%, 320px);
+
+/* Новый стиль для кастомного лого */
+.custom-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.5em;
+  border: none; /* Убираем старую рамку */
+  background: transparent;
+  padding: 0;
 }
 
+.custom-logo svg {
+  filter: drop-shadow(0px 0px 20px rgba(255, 51, 68, 0.2));
+  transition: transform 0.3s ease;
+}
+
+.custom-logo:hover svg {
+  transform: scale(1.02) rotate(-1deg);
+}
+
+.custom-logo .sub {
+  font-family: 'Courier New', monospace;
+  font-size: 0.9em;
+  font-weight: bold;
+  color: var(--text-soft);
+  letter-spacing: 0.5em;
+  margin-top: -0.5em;
+  text-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6em;
+  width: min(100%, 320px);
+  margin: 0 auto;
+}
 /* ==============================================================
    3. ЛОР
    ============================================================== */
@@ -731,9 +749,7 @@ html, body {
 }
 .settings-btns .btn { flex: 1; }
 
-/* ==============================================================
-   10. GAME OVER
-   ============================================================== */
+/*10. GAME OVER*/
 .gameover-screen {
   align-items: center;
   justify-content: center;
@@ -804,9 +820,8 @@ html, body {
   color: var(--text-soft);
 }
 
-/* ==============================================================
-   12. FULLSCREEN
-   ============================================================== */
+/* 
+   12. FULLSCREEN*/
 .fullscreen-btn {
   position: absolute;
   top: 0.5em; right: 0.5em;
@@ -823,9 +838,7 @@ html, body {
 }
 .fullscreen-btn:hover { background: #fff; }
 
-/* ==============================================================
-   13. АДАПТИВ
-   ============================================================== */
+/*13. АДАПТИВ */
 @media (max-width: 600px) and (orientation: portrait) {
   .stage { padding: 4px; }
   .game-frame { font-size: clamp(7px, 2.8vmin, 13px); }
@@ -844,4 +857,85 @@ html, body {
   .btn:hover { background: var(--bg-panel); }
   .btn.primary:hover { background: var(--accent-green); }
   .btn.danger:hover  { background: var(--accent-red); }
+}
+
+body.dark-theme .custom-logo svg {
+  filter: drop-shadow(0px 0px 30px rgba(255, 51, 68, 0.5));
+}
+/* ==============================================================
+   14. ИНДИКАТОР НАГРЕВА ЛАЗЕРА (Сверху)
+   ============================================================== */
+.laser-hud-top {
+  position: absolute;
+  top: 4.5em; /* Чуть ниже верхней панели */
+  left: 50%;
+  transform: translateX(-50%);
+  display: none; /* По умолчанию скрыт */
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 6px 15px;
+  border: 1px solid rgba(127, 220, 255, 0.4);
+  border-radius: 20px;
+  z-index: 5;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+}
+
+.laser-hud-top.visible {
+  display: flex;
+}
+
+.laser-icon {
+  font-size: 1.2em;
+  animation: pulseIcon 1s infinite alternate;
+}
+
+.laser-bar-bg {
+  width: 150px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.laser-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: #7fdcff;
+  border-radius: 4px;
+  transition: width 0.1s linear, background 0.3s;
+  box-shadow: 0 0 10px #7fdcff;
+}
+
+.laser-text {
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  font-size: 0.9em;
+  color: #7fdcff;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* Стили при перегреве */
+.laser-hud-top.overheated .laser-bar-fill {
+  background: #ff3344;
+  box-shadow: 0 0 15px #ff3344;
+}
+.laser-hud-top.overheated .laser-text {
+  color: #ff3344;
+}
+.laser-hud-top.overheated .laser-icon {
+  animation: shake 0.2s infinite;
+}
+
+@keyframes pulseIcon {
+  from { opacity: 0.8; transform: scale(1); }
+  to   { opacity: 1; transform: scale(1.1); }
+}
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+  100% { transform: translateX(0); }
 }

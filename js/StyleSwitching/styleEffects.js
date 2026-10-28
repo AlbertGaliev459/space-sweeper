@@ -9,7 +9,7 @@ const StyleEffects = (() => {
     trickster:   () => StyleTrickster,
     swordmaster: () => StyleSwordmaster,
     gunslinger:  () => StyleGunslinger,
-    royalguard:  () => StyleRoyalguard
+    royalguard: () => StyleRoyalguard,
   };
 
   let currentStyleId = 'gunslinger';

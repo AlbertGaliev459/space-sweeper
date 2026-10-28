@@ -215,6 +215,35 @@ const Joystick = (() => {
     x2El.classList.toggle('active', st.x2Time     > 0);
     mgEl.classList.toggle('active', st.magnetTime > 0);
     shEl.classList.toggle('active', st.shieldTime > 0);
+        // === Обновление верхнего индикатора лазера ===
+    const laserTop = document.getElementById('laserHudTop');
+    const barFill = document.getElementById('laserBarFill');
+    const laserTxt = document.getElementById('laserText');
+    
+    const isGunslinger = typeof StyleSwitching !== 'undefined' && StyleSwitching.getCurrentStyle() === 'gunslinger';
+    const isGun4 = typeof StyleEffects !== 'undefined' && StyleEffects.getActiveGun() === 4;
+
+    if (laserTop) {
+      if (isGunslinger && isGun4) {
+        laserTop.classList.add('visible');
+        if (typeof StyleEffects !== 'undefined') {
+          const heat = StyleEffects.getLaserHeat();
+          const isOver = StyleEffects.isLaserOverheated();
+          
+          barFill.style.width = heat + '%';
+          laserTxt.textContent = isOver ? 'ПЕРЕГРЕВ' : Math.round(heat) + '%';
+          
+          if (isOver) {
+            laserTop.classList.add('overheated');
+          } else {
+            laserTop.classList.remove('overheated');
+          }
+        }
+      } else {
+        laserTop.classList.remove('visible');
+        laserTop.classList.remove('overheated');
+      }
+    }
   }
     const st = Game.publicState;
     const laserBuff = document.getElementById('buff-laser');
