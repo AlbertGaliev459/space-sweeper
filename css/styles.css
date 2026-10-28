@@ -4,6 +4,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
+  /* Светлая тема (по умолчанию) */
   --bg-card:      #e8e8e8;
   --bg-panel:     #d0d0d0;
   --bg-panel-2:   #f5f5f5;
@@ -20,6 +21,29 @@
   --accent-yellow:#fff3c4;
   --accent-yellow-border:#d4a017;
   --accent-yellow-text:  #7d5a00;
+  --accent-blue:  #7fdcff;
+  --accent-red-dmc: #ff3344;
+  --slider-fill: #4a90e2;
+}
+
+/* Тёмная тема */
+body.dark-theme {
+  --bg-card:      #1e1e1e;
+  --bg-panel:     #252526;
+  --bg-panel-2:   #2d2d30;
+  --border-dark:  #111;
+  --border-mid:   #555;
+  --border-soft:  #444;
+  --text-dark:    #e0e0e0;
+  --text-mid:     #aaa;
+  --text-soft:    #777;
+  --accent-green: #2e5c31;
+  --accent-green-border: #4a8f4e;
+  --accent-red:   #6e2a2e;
+  --accent-red-border:   #a94442;
+  --accent-yellow:#5c4e1a;
+  --accent-yellow-border:#d4a017;
+  --accent-yellow-text:  #ffd54f;
   --accent-blue:  #7fdcff;
   --accent-red-dmc: #ff3344;
   --slider-fill: #4a90e2;
@@ -688,7 +712,8 @@ html, body {
   flex: 1;
   padding: 0.5em;
   border: 2px solid var(--border-mid);
-  background: #fff;
+  background: var(--bg-panel-2); 
+  color: var(--text-dark);
   font-family: inherit;
   font-size: 1em;
   color: var(--text-dark);
@@ -696,7 +721,7 @@ html, body {
 }
 .settings-hint {
   padding: 0.7em;
-  background: #eee;
+  background: var(--bg-panel);
   border: 1px dashed #aaa;
   font-size: 0.9em;
   color: var(--text-mid);
@@ -736,7 +761,7 @@ html, body {
 .gameover-score-line .num {
   font-weight: bold;
   font-size: 1.3em;
-  color: #222;
+  color: var(--text-dark);
 }
 .gameover-badge {
   padding: 0.6em 1.3em;
@@ -760,9 +785,7 @@ html, body {
   width: min(100%, 320px);
 }
 
-/* ==============================================================
-   11. РЕКОРДЫ
-   ============================================================== */
+/*11.РЕКОРДЫ*/
 .scores-list {
   color: #333;
   font-size: 1.1em;

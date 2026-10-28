@@ -1,10 +1,18 @@
-/* ==============================================================
-   ГЛАВНЫЙ МОДУЛЬ — клавиатура, action-кнопки, fullscreen, init
-   ============================================================== */
+/* ГЛАВНЫЙ МОДУЛЬ — клавиатура, action-кнопки, fullscreen, init */
 
 /* --- Глобальный объект клавиш (используется Game и ui) --- */
 const keys = {};
-
+/* --- Переключение темы --- */
+function toggleTheme() {
+  const isDark = document.body.classList.toggle('dark-theme');
+  const btn = document.getElementById('themeBtn');
+  if (btn) {
+    btn.textContent = isDark ? '☀️  СВЕТЛАЯ ТЕМА' : '🌙  ТЁМНАЯ ТЕМА';
+  }
+  
+  // Сохраняем в localStorage (используем твой Storage, если там есть методы, или пишем напрямую)
+  localStorage.setItem('spaceSweeperTheme', isDark ? 'dark' : 'light');
+}
 /* --- Навешиваем обработчики на [data-action] --- */
 function bindActions() {
   document.querySelectorAll('[data-action]').forEach(el => {
@@ -24,6 +32,7 @@ function bindActions() {
         case 'clear-scores':        clearScores(); break;
         case 'about':               UI.showAbout(); break;
         case 'quit':                UI.quitGame(); break;
+        case 'toggle-theme':        toggleTheme(); break;
       }
     });
   });
@@ -46,7 +55,7 @@ function bindKeyboard() {
     }
     keys[e.code] = true;
 
-// === Рывок по Shift (одноразово, не автоповтор) ===
+// Рывок по Shift (одноразово, не автоповтор)
     if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) {
       if (UI.getCurrentScreen() === 'game' && !document.querySelector('.overlay.active')) {
         if (typeof Game.tryDash === 'function') Game.tryDash();
@@ -79,9 +88,6 @@ function bindKeyboard() {
         && !document.querySelector('.overlay.active');
   }
 
-  // Вызывается каждый кадр из RAF, пока ЛКМ зажата.
-  // Внутри Game.shoot() и Game.swingSword() свои кулдауны —
-  // значит, темп идентичен пробелу.
   function tryShoot() {
     if (!isGameActive()) return;
     Game.shoot();
@@ -89,11 +95,11 @@ function bindKeyboard() {
   }
 
   canvasEl.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;   // только ЛКМ
+    if (e.button !== 0) return;   
     e.preventDefault();
     mouseHolding = true;
     keys['MouseLeft'] = true;
-    tryShoot();                    // мгновенный первый выстрел
+    tryShoot();                    
   });
 
   window.addEventListener('mouseup', (e) => {
@@ -263,6 +269,13 @@ function bindSettings() {
 
 /* --- Инициализация --- */
 (function init() {
+  const savedTheme = localStorage.getItem('spaceSweeperTheme');
+  if (savedTheme === 'dark') {
+    document.body.classList.add('dark-theme');
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = '☀️  СВЕТЛАЯ ТЕМА';
+  }
+  
   // Звук — читаем сохранённые настройки
   const s = Storage.getSettings();
   Sound.setSfx(s.sfx);
@@ -297,7 +310,6 @@ function bindSettings() {
     }
   }
 
-  // Клик по фрейму — фокус для клавиатуры
   window.focus();
   document.getElementById('gameFrame').addEventListener('click', () => window.focus());
 })();
