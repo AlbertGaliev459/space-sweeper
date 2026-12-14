@@ -4,7 +4,7 @@
 
 /* --- Управление экранами --- */
 const UI = (() => {
-  const screensList = ['menu', 'game', 'gameover', 'scores', 'lore'];
+  const screensList = ['menu', 'game', 'gameover', 'scores', 'lore', 'shop'];
   let currentScreen = 'lore';
   let settingsReturnTo = null;
 
@@ -22,6 +22,8 @@ const UI = (() => {
 
     if (name === 'game')   Game.start();
     if (name === 'scores') renderScores();
+    if (name === 'shop')   Shop.render();
+    if (name === 'menu')   updateAccountUI();
   }
 
   function openOverlay(name, opts = {}) {
@@ -67,10 +69,23 @@ const UI = (() => {
   return { goto, openOverlay, closeOverlay, pauseToMenu, getCurrentScreen };
 })();
 
-/* --- Рекорды --- */
-function renderScores() {
-  const list = Storage.getScores();
+/* --- Рекорды: сначала общая таблица из БД, если сервер недоступен — локальная --- */
+async function renderScores() {
   const el = document.getElementById('scoresList');
+  try {
+    const top = await Api.getLeaderboard();
+    if (!top.length) {
+      el.innerHTML = '<div class="empty">Рекордов пока нет</div>';
+      return;
+    }
+    el.innerHTML = top.map((s, i) =>
+      `<div><span class="rank">${i + 1}.</span> <b>${escapeHtml(s.nickname)}</b> — ${s.score} ` +
+      `<span style="color:#888;font-size:0.8em">(${s.maxRank}, ${s.date})</span></div>`
+    ).join('');
+    return;
+  } catch (e) { /* сервер недоступен — показываем локальные */ }
+
+  const list = Storage.getScores();
   if (!list.length) {
     el.innerHTML = '<div class="empty">Рекордов пока нет</div>';
     return;

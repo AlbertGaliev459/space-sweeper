@@ -72,6 +72,12 @@ const Game = (() => {
   
   let laserBeam = null;
 
+  // Модификаторы из магазина улучшений (пересчитываются на каждом start())
+  const NO_MODS = { extraLives: 0, speedMul: 1, cooldownMul: 1, damageMul: 1, bonusExtraSec: 0 };
+  let mods = { ...NO_MODS };
+  let runStartedAt = 0;
+  const BONUS_DURATION = 5;
+
   // Публичные ссылки на состояние, которые использует UI
   const publicState = {
     get running()   { return running; },
@@ -186,7 +192,7 @@ function spawnObject() {
 
   function applyRocketBlast(x, y) {
     const radius = ROCKET_BLAST_RADIUS;
-    const dmg = ROCKET_BLAST_DAMAGE;
+    const dmg = ROCKET_BLAST_DAMAGE * mods.damageMul;
 
     // Босс — если в радиусе
     if (boss && !boss.dying && !boss.entering && !boss.invulnerable) {
@@ -285,7 +291,7 @@ function spawnObject() {
         const ramp = StyleEffects.getLaserRamp();
         // Урон в секунду: от 1 (0 сек) до 12 (2 сек)
         const dps = 1 + ramp * 11;
-        const frameDmg = dps * 0.05; // 1/20 секунды (примерный шаг)
+        const frameDmg = dps * 0.05 * mods.damageMul; // 1/20 секунды (примерный шаг)
 
         bulletCooldown = 0.05; // Обновляем кулдаун для нагрева (частота тика)
         StyleEffects.setLaserTimer(0.1); // Передаём в Gunslinger, что мы стреляем (для нагрева)
@@ -337,7 +343,7 @@ function spawnObject() {
       }
 
       // --- ОСТАЛЬНЫЕ ПУШКИ (1, 2, 3) ---
-      bulletCooldown = gun.cooldown;
+      bulletCooldown = gun.cooldown * mods.cooldownMul;
 
       const cosT = Math.cos(player.tilt);
       const sinT = Math.sin(player.tilt);
@@ -354,7 +360,7 @@ function spawnObject() {
           vy: Math.sin(angle) * gun.speed,
           life: gunId === 3 ? 3 : 1.5,
           r: gun.r,
-          damage: gun.damage,
+          damage: gun.damage * mods.damageMul,
           color: gun.color,
           isRocket: gunId === 3
         });
@@ -364,7 +370,7 @@ function spawnObject() {
     }
 
     // === БАЗОВАЯ СТРЕЛЬБА (Если не Gunslinger) ===
-    bulletCooldown = BULLET_COOLDOWN;
+    bulletCooldown = BULLET_COOLDOWN * mods.cooldownMul;
     const cosT = Math.cos(player.tilt);
     const sinT = Math.sin(player.tilt);
     const bx = player.x + player.r * cosT;
@@ -377,7 +383,7 @@ function spawnObject() {
       vx: Math.cos(angle) * BULLET_SPEED,
       vy: Math.sin(angle) * BULLET_SPEED,
       life: 1.5, r: BULLET_RADIUS,
-      damage: 1, color: '#ffeb3b'
+      damage: mods.damageMul, color: '#ffeb3b'
     });
     Sound.shoot();
   }
@@ -1025,9 +1031,10 @@ function spawnObject() {
             if (lives <= 0) { endGame(); return; }
           }
         } else if (o.type === 'bonus') {
-          if (o.bonusKind === 'shield') shieldTime = 5;
-          if (o.bonusKind === 'magnet') magnetTime = 5;
-          if (o.bonusKind === 'x2')     x2Time     = 5;
+          const bonusSec = BONUS_DURATION + mods.bonusExtraSec;
+          if (o.bonusKind === 'shield') shieldTime = bonusSec;
+          if (o.bonusKind === 'magnet') magnetTime = bonusSec;
+          if (o.bonusKind === 'x2')     x2Time     = bonusSec;
           Sound.pickup();
           emitParticles(o.x, o.y, '#ffe14a', 12);
           StyleRank.addStyle(20);
@@ -1775,7 +1782,11 @@ function spawnObject() {
 
   function start() {
     resizeCanvas();
+    mods = (typeof Shop !== 'undefined') ? Shop.getModifiers() : { ...NO_MODS };
     player = { ...PLAYER_DEFAULTS };
+    player.maxSpeed = PLAYER_DEFAULTS.maxSpeed * mods.speedMul;
+    player.accel    = PLAYER_DEFAULTS.accel    * mods.speedMul;
+    runStartedAt = Date.now();
     objects = []; particles = []; engineParticles = [];
     bullets = []; enemyBullets = []; reflectedSwords = [];
     bossQuotes = [];
@@ -1795,7 +1806,7 @@ function spawnObject() {
     document.getElementById('parryBtn').classList.remove('visible');
     document.getElementById('parryBtn').classList.remove('cooldown');
 
-    score = 0; lives = 3;
+    score = 0; lives = 3 + mods.extraLives;
     spawnTimer = 0; spawnInterval = 60;
     bulletCooldown = 0;
     shieldTime = magnetTime = x2Time = 0;
@@ -1829,7 +1840,37 @@ function spawnObject() {
     Storage.addScore(score);
     if (isRecord) setTimeout(() => Sound.record(), 500);
 
+    saveRunToServer();
+
     setTimeout(() => UI.goto('gameover'), 600);
+  }
+
+  /* --- Отправка результата в БД: очки превращаются в кредиты магазина --- */
+  function saveRunToServer() {
+    const el = document.getElementById('gameoverCredits');
+    if (!el) return;
+    if (typeof Api === 'undefined' || !Api.isLoggedIn()) {
+      el.textContent = '👤 Войдите в аккаунт, чтобы получать кредиты за очки';
+      el.className = 'gameover-credits muted';
+      return;
+    }
+    el.textContent = 'Сохраняем результат…';
+    el.className = 'gameover-credits muted';
+
+    Api.saveSession({
+      score,
+      maxRank: StyleRank.getMaxRankName(),
+      durationSec: Math.round((Date.now() - runStartedAt) / 1000),
+      platform: window.IS_TOUCH ? 'touch' : 'desktop'
+    })
+      .then(r => Shop.refresh().then(() => {
+        el.textContent = `💰 +${r.creditsEarned} кр. · баланс: ${Shop.balance} кр.`;
+        el.className = 'gameover-credits';
+      }))
+      .catch(e => {
+        el.textContent = '⚠ ' + e.message;
+        el.className = 'gameover-credits err';
+      });
   }
 
   return {

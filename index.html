@@ -91,8 +91,11 @@
         <div class="sub">DMC EDITION</div>
       </div>
 
+      <div class="account-bar" id="accountBar"></div>
+
       <div class="menu-buttons">
         <button class="btn primary" data-action="play">▶  ИГРАТЬ</button>
+        <button class="btn" data-action="shop">🛒  МАГАЗИН</button>
         <button class="btn" data-action="settings-from-menu">⚙  НАСТРОЙКИ</button>
         <button class="btn" data-action="toggle-theme" id="themeBtn">🌙  ТЁМНАЯ ТЕМА</button>
         <button class="btn" data-action="scores">🏆  РЕКОРДЫ</button>
@@ -152,8 +155,10 @@
         <div class="gameover-score-line">МАКС. РАНГ: <span class="num" id="finalRank">D</span></div>
       </div>
       <div class="gameover-badge hidden" id="recordBadge">🏆 НОВЫЙ РЕКОРД!</div>
+      <div class="gameover-credits" id="gameoverCredits"></div>
       <div class="gameover-buttons">
         <button class="btn primary" data-action="play">🔁  ПОВТОРИТЬ</button>
+        <button class="btn" data-action="shop">🛒  МАГАЗИН</button>
         <button class="btn" data-action="scores">🏆  РЕКОРДЫ</button>
         <button class="btn" data-action="menu">🏠  В МЕНЮ</button>
       </div>
@@ -167,6 +172,20 @@
         <div class="scores-list" id="scoresList"></div>
         <button class="btn" data-action="menu">← НАЗАД</button>
         <button class="btn danger" data-action="clear-scores">СБРОСИТЬ</button>
+      </div>
+    </div>
+
+    <!-- ═══ МАГАЗИН ═══ -->
+    <div class="screen shop-screen" id="screen-shop">
+      <div class="shop-header">
+        <div class="shop-title">🛒 МАГАЗИН УЛУЧШЕНИЙ</div>
+        <div class="shop-balance">💰 <span id="shopBalance">0</span> кр.</div>
+      </div>
+      <div class="shop-message" id="shopMessage"></div>
+      <div class="shop-grid" id="shopGrid"></div>
+      <div class="shop-footer">
+        <button class="btn" data-action="menu">←  В МЕНЮ</button>
+        <button class="btn primary" data-action="play">▶  ИГРАТЬ</button>
       </div>
     </div>
 
@@ -224,9 +243,23 @@
       </div>
     </div>
 
+    <!-- ═══ ВХОД / РЕГИСТРАЦИЯ ═══ -->
+    <div class="overlay" id="overlay-login">
+      <div class="modal">
+        <div class="modal-title">👤 АККАУНТ ИГРОКА</div>
+        <input class="text-input" id="loginNick" maxlength="30" placeholder="Ник" autocomplete="username">
+        <input class="text-input" id="loginPass" type="password" maxlength="100" placeholder="Пароль" autocomplete="current-password">
+        <div class="login-error" id="loginError"></div>
+        <div class="settings-btns">
+          <button class="btn primary" data-action="login-submit">ВОЙТИ</button>
+          <button class="btn" data-action="register-submit">РЕГИСТРАЦИЯ</button>
+        </div>
+        <button class="btn" data-action="close-login">← НАЗАД</button>
+      </div>
+    </div>
+
   </div>
 </div>
-
 <!-- Подключение стилей (CSS) -->
 <link rel="stylesheet" href="js/StyleSwitching/styles.css">
 
@@ -234,6 +267,8 @@
 <script src="js/globals.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/storage.js"></script>
+<script src="js/api.js"></script>
+<script src="js/shop.js"></script>
 <script src="js/styleRank.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>

@@ -33,6 +33,10 @@ function bindActions() {
         case 'about':               UI.showAbout(); break;
         case 'quit':                UI.quitGame(); break;
         case 'toggle-theme':        toggleTheme(); break;
+        case 'shop':                UI.goto('shop'); break;
+        case 'login-submit':        Account.submit('login'); break;
+        case 'register-submit':     Account.submit('register'); break;
+        case 'close-login':         Account.close(); break;
       }
     });
   });
@@ -41,6 +45,12 @@ function bindActions() {
 /* --- Клавиатура --- */
 function bindKeyboard() {
   document.addEventListener('keydown', (e) => {
+    // Печать в полях ввода (вход в аккаунт) не должна управлять игрой
+    if (e.target && e.target.tagName === 'INPUT' && e.target.type !== 'range') {
+      if (e.code === 'Enter' || e.code === 'NumpadEnter') Account.submit('login');
+      if (e.code === 'Escape') Account.close();
+      return;
+    }
     // Лор — пропустить
     if (UI.getCurrentScreen() === 'lore') {
       if (e.code === 'Space' || e.code === 'Escape' || e.code === 'Enter') {
@@ -295,6 +305,8 @@ function bindSettings() {
   bindTouch();
   bindFullscreen();
   bindSettings();
+  updateAccountUI();
+  Shop.refresh().catch(() => { /* сервер недоступен — играем без улучшений */ });
 
   // Лор — если впервые за сессию
   if (Lore.alreadyShown()) {
