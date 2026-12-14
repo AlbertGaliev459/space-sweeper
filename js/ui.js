@@ -5,7 +5,7 @@
 /* --- Управление экранами --- */
 const UI = (() => {
   const screensList = ['menu', 'game', 'gameover', 'scores', 'lore', 'shop'];
-  let currentScreen = 'lore';
+  let currentScreen = 'menu';
   let settingsReturnTo = null;
 
   function goto(name) {
@@ -109,11 +109,23 @@ const Lore = (() => {
   const SESSION_KEY = 'spaceSweeper.loreShown';
   let timerId = null;
   let countdownId = null;
+  let showing = false;
+  let starting = false;
+
+  function clearTimers() {
+    if (timerId)     { clearTimeout(timerId);   timerId = null; }
+    if (countdownId) { clearInterval(countdownId); countdownId = null; }
+  }
 
   function show() {
+    clearTimers();
+    showing = true;
     UI.goto('lore');
     let remaining = DURATION;
     const timerEl = document.getElementById('loreTimer');
+    if (timerEl) {
+      timerEl.textContent = 'АВТОЗАПУСК ЧЕРЕЗ ' + remaining + ' С';
+    }
 
     countdownId = setInterval(() => {
       remaining--;
@@ -126,16 +138,39 @@ const Lore = (() => {
   }
 
   function finish() {
-    if (timerId)      { clearTimeout(timerId);   timerId = null; }
-    if (countdownId)  { clearInterval(countdownId); countdownId = null; }
+    if (!showing) return;
+    showing = false;
+    clearTimers();
     sessionStorage.setItem(SESSION_KEY, '1');
     UI.goto('game');
   }
 
-  function skip() { Sound.click(); finish(); }
+  function skip() {
+    if (!showing) return;
+    finish();
+  }
   function alreadyShown() { return sessionStorage.getItem(SESSION_KEY) === '1'; }
 
-  return { show, skip, alreadyShown };
+  // Запуск из меню/экрана проигрыша: один раз за сессию показываем лор,
+  // затем начинаем игру за выбранного персонажа.
+  async function startGame() {
+    if (starting) return;
+    starting = true;
+    try {
+      if (typeof Shop !== 'undefined' && Shop.whenReady) {
+        await Shop.whenReady();
+      }
+      if (alreadyShown()) {
+        UI.goto('game');
+      } else {
+        show();
+      }
+    } finally {
+      starting = false;
+    }
+  }
+
+  return { show, skip, alreadyShown, startGame };
 })();
 
 /* --- Джойстик --- */
@@ -182,20 +217,40 @@ const Joystick = (() => {
 
 /* --- Слайдеры и HUD --- */
 (function extendUI() {
+  const buffRefs = {};
+  let lastBuffUI = 0;
+
   function updateBuffUI() {
-    const x2El = document.getElementById('buff-x2');
-    const mgEl = document.getElementById('buff-magnet');
-    const shEl = document.getElementById('buff-shield');
-    const swEl = document.getElementById('buff-sword');
-    const parryBtn = document.getElementById('parryBtn');
+    const now = performance.now();
+    if (now - lastBuffUI < 100) return;
+    lastBuffUI = now;
+
+    if (!buffRefs.x2El) {
+      buffRefs.x2El = document.getElementById('buff-x2');
+      buffRefs.mgEl = document.getElementById('buff-magnet');
+      buffRefs.shEl = document.getElementById('buff-shield');
+      buffRefs.swEl = document.getElementById('buff-sword');
+      buffRefs.parryBtn = document.getElementById('parryBtn');
+      buffRefs.laserTop = document.getElementById('laserHudTop');
+      buffRefs.barFill = document.getElementById('laserBarFill');
+      buffRefs.laserTxt = document.getElementById('laserText');
+    }
+    const x2El = buffRefs.x2El;
+    const mgEl = buffRefs.mgEl;
+    const shEl = buffRefs.shEl;
+    const swEl = buffRefs.swEl;
+    const parryBtn = buffRefs.parryBtn;
 
     const st = Game.publicState;
+    const activeHero = (typeof CharacterRegistry !== 'undefined')
+      ? CharacterRegistry.current() : null;
+    const isDante = !activeHero || activeHero.id === 'dante';
 
     x2El.textContent = '⚡ x2: '     + (st.x2Time     > 0 ? Math.ceil(st.x2Time)     + 'с' : '—');
     mgEl.textContent = '🧲 Магнит: ' + (st.magnetTime > 0 ? Math.ceil(st.magnetTime) + 'с' : '—');
     shEl.textContent = '🛡 Щит: '    + (st.shieldTime > 0 ? Math.ceil(st.shieldTime) + 'с' : '—');
 
-    if (st.swordActive) {
+    if (isDante && st.swordActive) {
       if (st.swordSwingTimer > 0) {
         swEl.textContent = '⚔️ ПАРИРУЮ!';
         swEl.classList.add('sword-parry');
@@ -231,12 +286,12 @@ const Joystick = (() => {
     mgEl.classList.toggle('active', st.magnetTime > 0);
     shEl.classList.toggle('active', st.shieldTime > 0);
         // === Обновление верхнего индикатора лазера ===
-    const laserTop = document.getElementById('laserHudTop');
-    const barFill = document.getElementById('laserBarFill');
-    const laserTxt = document.getElementById('laserText');
+    const laserTop = buffRefs.laserTop;
+    const barFill = buffRefs.barFill;
+    const laserTxt = buffRefs.laserTxt;
     
-    const isGunslinger = typeof StyleSwitching !== 'undefined' && StyleSwitching.getCurrentStyle() === 'gunslinger';
-    const isGun4 = typeof StyleEffects !== 'undefined' && StyleEffects.getActiveGun() === 4;
+    const isGunslinger = isDante && typeof StyleSwitching !== 'undefined' && StyleSwitching.getCurrentStyle() === 'gunslinger';
+    const isGun4 = isDante && typeof StyleEffects !== 'undefined' && StyleEffects.getActiveGun() === 4;
 
     if (laserTop) {
       if (isGunslinger && isGun4) {
@@ -259,25 +314,9 @@ const Joystick = (() => {
         laserTop.classList.remove('overheated');
       }
     }
+
+    if (typeof NeroHUD !== 'undefined') NeroHUD.update();
   }
-    const st = Game.publicState;
-    const laserBuff = document.getElementById('buff-laser');
-    const heatFill = document.getElementById('laserHeatFill');
-    const heatText = document.getElementById('laserHeatText');
-    
-    const isGunslinger = typeof StyleSwitching !== 'undefined' && StyleSwitching.getCurrentStyle() === 'gunslinger';
-    const isGun4 = typeof StyleEffects !== 'undefined' && StyleEffects.getActiveGun() === 4;
-    
-    if (laserBuff) {
-      laserBuff.style.display = (isGunslinger && isGun4) ? 'block' : 'none';
-      if (isGunslinger && isGun4 && typeof StyleEffects !== 'undefined') {
-        const heat = StyleEffects.getLaserHeat();
-        const overheated = StyleEffects.isLaserOverheated();
-        heatFill.style.width = heat + '%';
-        heatText.textContent = overheated ? 'ПЕРЕГРЕВ!' : Math.round(heat) + '%';
-        heatFill.style.background = overheated ? '#ff3344' : (heat > 70 ? '#ff9800' : '#7fdcff');
-      }
-    }
   function updateSliderUI(sliderId, valId, iconId) {
     const slider = document.getElementById(sliderId);
     const val    = document.getElementById(valId);
@@ -327,13 +366,12 @@ const Joystick = (() => {
 
   function showAbout() {
     Sound.click();
+    const hero = (typeof CharacterRegistry !== 'undefined')
+      ? CharacterRegistry.current() : DanteCharacter;
     alert('Космический уборщик — казуальная бесконечная аркада.\n\n' +
-          'Корабль DE-1 (DantE). На 50 очках появляется босс — VL (VergiL).\n\n' +
-          'Пока VL на арене — у DE-1 материализуется меч (Rebellion).\n' +
-          'Пробел (или кнопка ПАРИР) — взмах мечом. У меча есть перезарядка!\n\n' +
-          '=== PERFECT PARRY ===\n' +
-          'Если парировать в первые 0.1 сек взмаха — урон ×2 и больше стиля!\n\n' +
-          '=== РАНГ СТИЛЯ ===\n' +
+          'На 50 очках появляется босс — VL (VergiL).\n\n' +
+          (hero.about || '') +
+          '\n\n=== РАНГ СТИЛЯ ===\n' +
           'D → C → B → A → S → SS → SSS\n' +
           'Растёт за цепочку действий без урона.\n' +
           'Угасает со временем. Обнуляется при получении урона.');

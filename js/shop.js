@@ -8,6 +8,18 @@ const Shop = (() => {
   let upgrades = [];          // список с сервера
   let effects = {};           // code -> текущее значение эффекта
   let busy = false;
+  let refreshStarted = false;
+  let readyResolve;
+  const readyPromise = new Promise(resolve => { readyResolve = resolve; });
+
+  function markReady() { readyResolve(); }
+
+  // Ожидание первой загрузки магазина. Никогда не реджектится:
+  // при недоступном сервере забег просто пойдёт без улучшений.
+  function whenReady() {
+    if (!refreshStarted) refresh().catch(() => {});
+    return readyPromise;
+  }
 
   /* ---------- Модификаторы для игры ---------- */
   function getModifiers() {
@@ -23,15 +35,20 @@ const Shop = (() => {
 
   /* ---------- Загрузка с сервера ---------- */
   async function refresh() {
-    if (!Api.isLoggedIn()) {
-      balance = 0; upgrades = []; effects = {};
-      return;
+    refreshStarted = true;
+    try {
+      if (!Api.isLoggedIn()) {
+        balance = 0; upgrades = []; effects = {};
+        return;
+      }
+      const data = await Api.getShop();
+      balance  = data.balance;
+      upgrades = data.upgrades;
+      effects  = {};
+      upgrades.forEach(u => { effects[u.code] = u.currentEffect; });
+    } finally {
+      markReady();
     }
-    const data = await Api.getShop();
-    balance  = data.balance;
-    upgrades = data.upgrades;
-    effects  = {};
-    upgrades.forEach(u => { effects[u.code] = u.currentEffect; });
   }
 
   /* ---------- Отрисовка экрана магазина ---------- */
@@ -125,7 +142,7 @@ const Shop = (() => {
     }
   }
 
-  return { render, refresh, getModifiers, get balance() { return balance; } };
+  return { render, refresh, whenReady, getModifiers, get balance() { return balance; } };
 })();
 
 /* ==============================================================

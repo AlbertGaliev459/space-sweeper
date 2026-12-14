@@ -1,0 +1,224 @@
+/* ==============================================================
+   НЕРО — HUD способностей и цвета в интерфейсе
+   Палитра: тёмно-синий, красная подкладка, серебро, голубой, кожа.
+   ============================================================== */
+
+.nero-hud {
+  position: absolute;
+  top: 1em;
+  left: 1em;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  gap: 0.3em;
+  max-width: calc(100% - 2em);
+  padding: 0.5em 0.65em;
+  border: 1px solid rgba(127, 220, 255, 0.25);
+  border-left: 3px solid #8e1f2f;
+  background: linear-gradient(135deg, rgba(10, 17, 34, 0.88), rgba(23, 38, 74, 0.72));
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.45);
+  color: #dfe6f2;
+  font-family: 'Courier New', 'Consolas', monospace;
+  pointer-events: none;
+  text-shadow: 1px 1px 0 #000;
+}
+
+body[data-character="nero"] .nero-hud { display: flex; }
+
+.nero-hud-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  white-space: nowrap;
+}
+.nero-hud-name {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 1.05em;
+  letter-spacing: 0.15em;
+  color: #e6edf8;
+  text-shadow: 0 0 10px rgba(127, 220, 255, 0.55);
+}
+.nero-hud-sub {
+  font-size: 0.56em;
+  letter-spacing: 0.12em;
+  color: #8fb3da;
+  text-transform: uppercase;
+}
+
+.nero-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: 0.66em;
+  white-space: nowrap;
+}
+.nero-hud-label {
+  min-width: 5.6em;
+  color: #9bb6d8;
+  letter-spacing: 0.08em;
+}
+.nero-hud-key {
+  margin-left: auto;
+  padding: 0 0.35em;
+  border: 1px solid rgba(127, 220, 255, 0.25);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 0.75em;
+  color: #8fb3da;
+}
+
+.nero-pips { display: flex; gap: 0.22em; }
+.nero-pip {
+  width: 1.05em;
+  height: 0.55em;
+  border: 1px solid #526a8f;
+  background: rgba(0, 0, 0, 0.35);
+}
+.nero-pip.on {
+  border-color: #ffd28a;
+  background: #ff9a3c;
+  box-shadow: 0 0 7px #ff8c1a;
+}
+.nero-pip.next { border-color: #ffb347; }
+
+.nero-charge {
+  position: relative;
+  width: 7em;
+  height: 0.5em;
+  overflow: hidden;
+  border: 1px solid #526a8f;
+  background: rgba(0, 0, 0, 0.45);
+}
+.nero-charge-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: #9fd8ff;
+  transition: width 0.06s linear;
+}
+.nero-charge-text {
+  min-width: 2.4em;
+  font-size: 0.9em;
+  font-weight: bold;
+  color: #9fd8ff;
+}
+
+.nero-breakers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin-top: 0.15em;
+}
+.nero-breaker-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.25em 0.4em;
+  border: 1px solid rgba(82, 106, 143, 0.75);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #c8d8ee;
+  font-family: inherit;
+  font-size: 0.58em;
+  cursor: pointer;
+  pointer-events: none;
+  text-shadow: 1px 1px 0 #000;
+}
+body.is-touch .nero-breaker-chip { pointer-events: auto; }
+.nero-breaker-chip.active {
+  border-color: #ff3344;
+  background: rgba(142, 31, 47, 0.35);
+  color: #fff;
+  box-shadow: 0 0 8px rgba(255, 51, 68, 0.35);
+}
+.nero-breaker-chip.broken {
+  opacity: 0.55;
+  border-color: #6e2a2e;
+}
+.nero-breaker-key { color: #7fdcff; font-weight: bold; }
+.nero-breaker-icon { font-size: 1.1em; }
+.nero-breaker-name { letter-spacing: 0.04em; }
+.nero-breaker-uses {
+  margin-left: 0.15em;
+  font-size: 0.85em;
+  color: #ffb347;
+  white-space: nowrap;
+}
+.nero-breaker-chip.broken .nero-breaker-uses { color: #ff6b76; }
+.nero-hud-hint {
+  font-size: 0.5em;
+  color: #8099b8;
+  letter-spacing: 0.03em;
+}
+
+/* Кнопки способностей на тач-устройствах */
+.nero-touch-actions {
+  position: absolute;
+  left: 1.3em;
+  bottom: 1.6em;
+  z-index: 5;
+  display: none;
+  flex-direction: column;
+  gap: 0.55em;
+}
+body.is-touch[data-character="nero"] .nero-touch-actions { display: flex; }
+
+.nero-touch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 4.2em;
+  height: 4.2em;
+  padding: 0;
+  border: 2px solid #8e1f2f;
+  border-radius: 50%;
+  background: rgba(23, 38, 74, 0.82);
+  color: #e4ebf7;
+  font-family: inherit;
+  font-size: 0.7em;
+  font-weight: bold;
+  line-height: 1.05;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.35);
+}
+.nero-touch-btn:active { transform: scale(0.94); }
+.nero-touch-btn.depleted { opacity: 0.42; }
+.nero-touch-key {
+  display: block;
+  margin-bottom: 0.15em;
+  font-size: 1.15em;
+  color: #7fdcff;
+}
+
+/* Кнопки Неро на игровом экране */
+body[data-character="nero"] .fire-btn {
+  border-color: rgba(127, 220, 255, 0.9);
+  background: rgba(74, 163, 255, 0.25);
+}
+body[data-character="nero"] .parry-btn {
+  border-color: rgba(255, 51, 68, 0.85);
+  background: rgba(142, 31, 47, 0.3);
+}
+body[data-character="nero"] .parry-btn::after {
+  background: #ffb347;
+  box-shadow: 0 0 6px #ffb347;
+}
+
+/* Компактный HUD на узких экранах */
+@media (max-width: 600px) and (orientation: portrait) {
+  .nero-hud {
+    top: 0.5em;
+    left: 0.5em;
+    padding: 0.35em 0.45em;
+    gap: 0.2em;
+  }
+  .nero-hud-sub,
+  .nero-hud-hint { display: none; }
+  .nero-hud-row { font-size: 0.58em; }
+  .nero-breaker-chip { font-size: 0.5em; }
+  .nero-touch-actions { left: 0.8em; bottom: 1em; gap: 0.4em; }
+  .nero-touch-btn { width: 3.7em; height: 3.7em; }
+}

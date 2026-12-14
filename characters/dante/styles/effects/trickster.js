@@ -5,21 +5,19 @@ const StyleTrickster = {
   id: 'trickster',
   meta: {
     name: 'Trickster',
-    key: 'Z',
-    color: '#7fdcff',
-    description: 'Двойной рывок · неуязвимость',
-    implemented: true
+    key: 'Z'
   },
 
   state: {
     dashCooldown: 0,
-    get distance()    { return (typeof Config !== 'undefined' && Config.dash) ? Config.dash.distance        : 150; },
-    get cooldownMax() { return (typeof Config !== 'undefined' && Config.dash) ? Config.dash.cooldown        : 1.5; },
-    get invulnTime()  { return (typeof Config !== 'undefined' && Config.dash) ? Config.dash.invulnerability : 0.4; }
+    get distance()    { return 150; },
+    get cooldownMax() { return 1.5; },
+    get invulnTime()  { return 0.4; }
   },
 
   onActivate() {},
   onDeactivate() {},
+  reset() { this.state.dashCooldown = 0; },
   onTick(dt) {
     if (this.state.dashCooldown > 0) this.state.dashCooldown -= dt;
   },

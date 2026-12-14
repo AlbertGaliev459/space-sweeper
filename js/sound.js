@@ -111,7 +111,6 @@ const Sound = (() => {
       init();
       [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.12, 'triangle', 0.7, i * 0.1));
     },
-    setSfx(v) { sfxVolume = v; },
-    getSfx()  { return sfxVolume; }
+    setSfx(v) { sfxVolume = v; }
   };
 })();

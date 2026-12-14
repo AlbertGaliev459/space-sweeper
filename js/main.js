@@ -13,13 +13,74 @@ function toggleTheme() {
   // Сохраняем в localStorage (используем твой Storage, если там есть методы, или пишем напрямую)
   localStorage.setItem('spaceSweeperTheme', isDark ? 'dark' : 'light');
 }
+
+/* --- Выбор персонажа и связанные подписи интерфейса --- */
+function renderCharacterPicker() {
+  const list = document.getElementById('characterList');
+  if (!list || typeof CharacterRegistry === 'undefined') return;
+
+  if (!list.children.length) {
+    CharacterRegistry.list().forEach(hero => {
+      const pal = hero.palette || {};
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'character-card';
+      button.dataset.character = hero.id;
+      button.style.setProperty('--char-accent', pal.cardAccent || '#ff3344');
+      button.innerHTML = `
+        <span class="character-swatch"
+              style="--sw-main:${pal.hull || '#555'};
+                     --sw-accent:${pal.lining || pal.auraSword || '#ff3344'};
+                     --sw-light:${pal.core || '#cceaff'}"></span>
+        <span class="character-card-text">
+          <span class="character-card-name">${escapeHtml(hero.displayName || hero.name)}</span>
+          <span class="character-card-sub">${escapeHtml(hero.selectSubtitle || '')}</span>
+        </span>`;
+      button.addEventListener('click', () => {
+        if (CharacterRegistry.select(hero.id)) Sound.click();
+      });
+      list.appendChild(button);
+    });
+  }
+
+  const currentId = CharacterRegistry.getCurrentId();
+  list.querySelectorAll('.character-card').forEach(card => {
+    const active = card.dataset.character === currentId;
+    card.classList.toggle('active', active);
+    card.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+
+function applyCharacterUI() {
+  if (typeof CharacterRegistry === 'undefined') return;
+  const hero = CharacterRegistry.current();
+  const controls = hero.controls || {};
+
+  const fireBtn = document.getElementById('fireBtn');
+  if (fireBtn && controls.fireButton) fireBtn.innerHTML = controls.fireButton;
+
+  const parryBtn = document.getElementById('parryBtn');
+  if (parryBtn && controls.actionButton) parryBtn.innerHTML = controls.actionButton;
+
+  const hint = document.getElementById('canvasHint');
+  if (hint) {
+    hint.textContent = window.IS_TOUCH
+      ? (controls.touchHint || controls.hint || '')
+      : (controls.hint || '');
+  }
+
+  renderCharacterPicker();
+  if (typeof NeroHUD !== 'undefined') NeroHUD.update();
+}
+
 /* --- Навешиваем обработчики на [data-action] --- */
 function bindActions() {
   document.querySelectorAll('[data-action]').forEach(el => {
     el.addEventListener('click', () => {
       const action = el.dataset.action;
       switch (action) {
-        case 'play':                UI.goto('game'); break;
+        case 'play':                Lore.startGame(); break;
+        case 'lore-skip':           Lore.skip(); break;
         case 'menu':                UI.goto('menu'); break;
         case 'scores':              UI.goto('scores'); break;
         case 'pause':               UI.openOverlay('pause'); break;
@@ -100,6 +161,9 @@ function bindKeyboard() {
 
   function tryShoot() {
     if (!isGameActive()) return;
+    // У Неро ЛКМ и Пробел заряжают Blue Rose — этим занимается Game.update()
+    if (typeof CharacterRegistry !== 'undefined'
+        && CharacterRegistry.getCurrentId() === 'nero') return;
     Game.shoot();
     Game.swingSword();
   }
@@ -109,7 +173,8 @@ function bindKeyboard() {
     e.preventDefault();
     mouseHolding = true;
     keys['MouseLeft'] = true;
-    tryShoot();                    
+    tryShoot();
+    ensureMouseTick();
   });
 
   window.addEventListener('mouseup', (e) => {
@@ -131,11 +196,18 @@ function bindKeyboard() {
   // === Тик ЛКМ: вызывается из общей RAF-петли ===
   // Это даёт ту же частоту, что и пробел (60 вызовов в секунду на 60 FPS),
   // а реальный темп стрельбы ограничивает bulletCooldown внутри Game.shoot()
+  let mouseTickId = null;
   function tickMouse() {
-    if (mouseHolding) tryShoot();
-    requestAnimationFrame(tickMouse);
+    if (!mouseHolding) {
+      mouseTickId = null;
+      return;
+    }
+    tryShoot();
+    mouseTickId = requestAnimationFrame(tickMouse);
   }
-  requestAnimationFrame(tickMouse);
+  function ensureMouseTick() {
+    if (!mouseTickId) mouseTickId = requestAnimationFrame(tickMouse);
+  }
 }
 
 /* --- Тач-управление: джойстик + кнопки --- */
@@ -144,11 +216,9 @@ function bindTouch() {
   const fireBtn  = document.getElementById('fireBtn');
   const parryBtn = document.getElementById('parryBtn');
 
-  const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-  if (isTouchDevice) {
+  if (window.IS_TOUCH) {
+    document.body.classList.add('is-touch');
     fireBtn.classList.add('visible');
-    document.getElementById('canvasHint').textContent =
-      '← джойстик · ОГОНЬ / ПАРИР — справа →';
   }
 
   // Джойстик
@@ -191,11 +261,21 @@ function bindTouch() {
   let fireInterval = null;
   function startFiring(e) {
     e.preventDefault();
+    if (typeof CharacterRegistry !== 'undefined'
+        && CharacterRegistry.getCurrentId() === 'nero') {
+      keys['MouseLeft'] = true;
+      return;
+    }
     Game.shoot();
     fireInterval = setInterval(() => Game.shoot(), 150);
   }
   function stopFiring(e) {
     e.preventDefault();
+    if (typeof CharacterRegistry !== 'undefined'
+        && CharacterRegistry.getCurrentId() === 'nero') {
+      keys['MouseLeft'] = false;
+      return;
+    }
     if (fireInterval) { clearInterval(fireInterval); fireInterval = null; }
   }
   fireBtn.addEventListener('touchstart',  startFiring, { passive: false });
@@ -240,14 +320,7 @@ function bindFullscreen() {
   });
 
   function refreshCanvasSize() {
-    const canvas = document.getElementById('gameCanvas');
-    if (!canvas) return;
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    canvas.width  = rect.width  * dpr;
-    canvas.height = rect.height * dpr;
-    const c = canvas.getContext('2d');
-    c.setTransform((dpr * rect.width) / 800, 0, 0, (dpr * rect.height) / 450, 0, 0);
+    if (typeof Game !== 'undefined' && Game.render) Game.render.resizeCanvas();
   }
   document.addEventListener('fullscreenchange', () => setTimeout(refreshCanvasSize, 150));
   window.addEventListener('resize', refreshCanvasSize);
@@ -305,21 +378,17 @@ function bindSettings() {
   bindTouch();
   bindFullscreen();
   bindSettings();
+  if (typeof NeroHUD !== 'undefined') NeroHUD.init();
+  document.addEventListener('character-changed', applyCharacterUI);
+  applyCharacterUI();
   updateAccountUI();
   Shop.refresh().catch(() => { /* сервер недоступен — играем без улучшений */ });
 
-  // Лор — если впервые за сессию
-  if (Lore.alreadyShown()) {
-    UI.goto('menu');
-  } else {
-    Lore.show();
-  }
+  // Всегда открываем главное меню. Лор запускается по кнопке «ИГРАТЬ».
+  UI.goto('menu');
 
-    if (typeof StyleSwitching !== 'undefined') {
+  if (typeof StyleSwitching !== 'undefined') {
     StyleSwitching.init();
-    if (typeof StyleEffects !== 'undefined') {
-      StyleEffects.setCurrentStyle(StyleSwitching.getCurrentStyle());
-    }
   }
 
   window.focus();

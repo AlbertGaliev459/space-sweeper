@@ -92,3 +92,11 @@
   .style-touch-buttons { bottom: 5.5em; right: 0.8em; gap: 0.35em; }
   .style-touch-btn { width: 2.8em; height: 2.8em; font-size: 0.7em; }
 }
+
+/* HUD стилей, меча и лазера принадлежит Данте */
+body:not([data-character="dante"]) .style-indicator,
+body:not([data-character="dante"]) .style-touch-buttons,
+body:not([data-character="dante"]) #buff-sword,
+body:not([data-character="dante"]) #laserHudTop {
+  display: none !important;
+}

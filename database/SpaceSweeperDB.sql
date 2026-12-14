@@ -33,7 +33,7 @@ CREATE TABLE dbo.Ranks (
     ScoreMultiplier  DECIMAL(3,1)  NOT NULL CONSTRAINT CK_Ranks_Mult CHECK (ScoreMultiplier >= 1)
 );
 
--- Боевые стили DE-1 (styleSwitching.js)
+-- Боевые стили DE-1 (characters/dante/styles/styleSwitching.js)
 CREATE TABLE dbo.Styles (
     StyleID      TINYINT        NOT NULL CONSTRAINT PK_Styles PRIMARY KEY,
     StyleCode    VARCHAR(20)    NOT NULL CONSTRAINT UQ_Styles_Code UNIQUE,
@@ -80,10 +80,14 @@ CREATE TABLE dbo.Bosses (
 CREATE TABLE dbo.Players (
     PlayerID      INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Players PRIMARY KEY,
     Nickname      NVARCHAR(30)      NOT NULL CONSTRAINT UQ_Players_Nickname UNIQUE,
-    Email         NVARCHAR(100)     NULL     CONSTRAINT UQ_Players_Email UNIQUE,
+    Email         NVARCHAR(100)     NULL,
     PasswordHash  VARBINARY(64)     NOT NULL,
     RegisteredAt  DATETIME2(0)      NOT NULL CONSTRAINT DF_Players_RegisteredAt DEFAULT SYSDATETIME()
 );
+
+-- Email необязателен: уникальность проверяем только для заполненных значений.
+-- Обычный UNIQUE в SQL Server разрешает лишь один NULL, поэтому нужен фильтрованный индекс.
+CREATE UNIQUE INDEX UX_Players_Email ON dbo.Players(Email) WHERE Email IS NOT NULL;
 
 -- Настройки игрока (1:1 с Players). Раньше хранились в localStorage
 CREATE TABLE dbo.PlayerSettings (
@@ -320,13 +324,23 @@ CREATE PROCEDURE dbo.sp_RegisterPlayer
 AS
 BEGIN
     SET NOCOUNT ON;
-    BEGIN TRAN;
-        INSERT INTO dbo.Players (Nickname, Email, PasswordHash)
-        VALUES (@Nickname, @Email, HASHBYTES('SHA2_256', @Password));
+    SET XACT_ABORT ON;
+    DECLARE @id INT;
 
-        DECLARE @id INT = SCOPE_IDENTITY();
-        INSERT INTO dbo.PlayerSettings (PlayerID) VALUES (@id);
-    COMMIT;
+    BEGIN TRY
+        BEGIN TRAN;
+            INSERT INTO dbo.Players (Nickname, Email, PasswordHash)
+            VALUES (@Nickname, @Email, HASHBYTES('SHA2_256', @Password));
+
+            SET @id = SCOPE_IDENTITY();
+            INSERT INTO dbo.PlayerSettings (PlayerID) VALUES (@id);
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK;
+        THROW;
+    END CATCH
+
     SELECT @id AS PlayerID;
 END
 GO

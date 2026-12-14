@@ -1,14 +1,11 @@
 /* ==============================================================
-   STYLE: SWORDMASTER — заглушка (этап 5)
+   STYLE: ROYAL GUARD — заглушка (этап 4)
    ============================================================== */
-const StyleSwordmaster = {
-  id: 'swordmaster',
+const StyleRoyalguard = {
+  id: 'royalguard',
   meta: {
-    name: 'Swordmaster',
-    key: 'X',
-    color: '#ff3344',
-    description: 'Меч · Stinger',
-    implemented: false
+    name: 'Royal Guard',
+    key: 'V'
   },
   onActivate() {}, onDeactivate() {}, onTick(dt) {},
   onShoot() { return true; }, onSwordSwing() {}, onDash() { return false; }

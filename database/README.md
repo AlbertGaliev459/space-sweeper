@@ -2,6 +2,17 @@
 
 Скрипт: [SpaceSweeperDB.sql](SpaceSweeperDB.sql). Как запустить: открыть в SSMS → **Execute (F5)**. Скрипт пересоздаёт БД `SpaceSweeperDB`, заполняет справочники и добавляет тестовые данные.
 
+После создания БД запустите сервер приложений из корня проекта:
+
+```powershell
+pip install -r server/requirements.txt
+python server/app.py
+```
+
+Документация API: [server/README.md](../server/README.md).
+
+Если база уже была создана предыдущей версией скрипта, пересоздавать её не обязательно: примените неразрушающее обновление [migrations/001_server_schema.sql](migrations/001_server_schema.sql) (данные игроков и сессий сохраняются).
+
 ## 1–4. Архитектура
 
 **Выбрана трёхуровневая клиент-серверная архитектура (3-Tier).**
@@ -9,7 +20,7 @@
 | Уровень | Компонент | Назначение |
 |---|---|---|
 | Клиент | Браузер (HTML5 Canvas + JS) | Отрисовка игры, управление, UI. С базой данных напрямую не работает. |
-| Сервер приложений | REST API (например, ASP.NET Core / Node.js) | Регистрация и вход, проверка результатов, сохранение сессий и настроек, выдача таблицы рекордов. |
+| Сервер приложений | [server/app.py](../server/app.py) — Python, `http.server` + `pyodbc` | Регистрация и вход, проверка результатов, сохранение сессий и настроек, выдача таблицы рекордов. |
 | Сервер БД | MS SQL Server — `SpaceSweeperDB` | Хранение игроков, настроек, сессий и статистики. |
 
 Протоколы: Клиент ⇄ Сервер приложений — HTTPS (REST API, JSON); Сервер приложений ⇄ БД — SQL (TDS).
@@ -28,7 +39,7 @@ flowchart LR
 | Таблица | Назначение | PK | FK |
 |---|---|---|---|
 | Ranks | Ранги стиля D…SSS, пороги, множители | RankID | — |
-| Styles | Стили Trickster/Swordmaster/Gunslinger/Royalguard | StyleID | — |
+| Styles | Стили Данте: Trickster/Swordmaster/Gunslinger/Royalguard | StyleID | — |
 | Weapons | Пистолет, дробовик, ракетница, лазер | WeaponID | StyleID → Styles |
 | BonusTypes | Щит, магнит, x2 | BonusTypeID | — |
 | Bosses | Босс (Vergil): HP, прирост HP | BossID | — |
@@ -156,5 +167,8 @@ erDiagram
 
 ## Дополнительно в скрипте
 - Представления: `vw_Top10` (замена localStorage-рекордов) и `vw_PlayerStats`.
-- Процедуры: `sp_RegisterPlayer`, `sp_StartSession`, `sp_FinishSession`, `sp_SaveSettings`.
+- Представления магазина: `vw_PlayerBalance`, `vw_PlayerUpgrades`.
+- Процедуры: `sp_RegisterPlayer`, `sp_LoginPlayer`, `sp_StartSession`, `sp_FinishSession`, `sp_SaveGameResult`, `sp_SaveSettings`, `sp_GetShop`, `sp_BuyUpgrade`.
+- Email необязателен, поэтому уникальность проверяется фильтрованным индексом `UX_Players_Email` (обычный `UNIQUE` в SQL Server разрешал бы только один `NULL`).
+- `sp_RegisterPlayer` выполняет вставку игрока и его настроек в транзакции с `TRY/CATCH` и `XACT_ABORT`: при ошибке не остаётся незавершённой транзакции.
 - Ограничения CHECK, UNIQUE, DEFAULT и каскадное удаление.

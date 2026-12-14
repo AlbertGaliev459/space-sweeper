@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Космический уборщик — DE-1 vs VL</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -48,7 +49,7 @@
       </div>
 
       <div class="lore-timer" id="loreTimer">АВТОЗАПУСК ЧЕРЕЗ 8 С</div>
-      <button class="lore-skip" id="loreSkip">ПРОПУСТИТЬ →</button>
+      <button class="lore-skip" id="loreSkip" data-action="lore-skip">ПРОПУСТИТЬ →</button>
     </div>
 
     <!-- ═══ МЕНЮ ═══ -->
@@ -93,6 +94,11 @@
 
       <div class="account-bar" id="accountBar"></div>
 
+      <div class="character-picker" aria-label="Выбор персонажа">
+        <div class="character-picker-title">ПЕРСОНАЖ</div>
+        <div class="character-list" id="characterList"></div>
+      </div>
+
       <div class="menu-buttons">
         <button class="btn primary" data-action="play">▶  ИГРАТЬ</button>
         <button class="btn" data-action="shop">🛒  МАГАЗИН</button>
@@ -121,6 +127,8 @@
       <div class="canvas-wrap">
         <canvas id="gameCanvas"></canvas>
         <div class="damage-flash" id="damageFlash"></div>
+        <div class="nero-hud" id="neroHud" aria-hidden="true"></div>
+        <div class="nero-touch-actions" id="neroTouchActions"></div>
 
         <div class="style-rank-hud rank-D" id="styleRankHud">
           <div class="style-rank-letter" id="styleRankLetter">D</div>
@@ -144,7 +152,6 @@
                 <div class="buff" id="buff-sword">⚔️ Меч: —</div>
         </div>
       </div>
-    </div>
 
     <!-- ═══ GAME OVER ═══ -->
     <div class="screen gameover-screen" id="screen-gameover">
@@ -261,7 +268,8 @@
   </div>
 </div>
 <!-- Подключение стилей (CSS) -->
-<link rel="stylesheet" href="js/StyleSwitching/styles.css">
+<link rel="stylesheet" href="characters/dante/styles/styles.css">
+<link rel="stylesheet" href="characters/nero/nero.css">
 
 <!-- Основные модули -->
 <script src="js/globals.js"></script>
@@ -270,19 +278,37 @@
 <script src="js/api.js"></script>
 <script src="js/shop.js"></script>
 <script src="js/styleRank.js"></script>
+
+<!-- Персонажи: арсенал, профили и способности -->
+<script src="characters/dante/guns.js"></script>
+<script src="characters/dante/dante.js"></script>
+<script src="characters/nero/nero.js"></script>
+<script src="characters/nero/abilities.js"></script>
+<script src="characters/characters.js"></script>
+<script src="characters/nero/nero-ui.js"></script>
+
+<!-- Модули игрового ядра -->
+<script src="js/game/effects.js"></script>
+<script src="js/game/world.js"></script>
+<script src="js/game/boss.js"></script>
+<script src="js/game/combat.js"></script>
+<script src="js/game/player.js"></script>
+<script src="js/game/render-entities.js"></script>
+<script src="js/game/render.js"></script>
+
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
 
-<!-- Модуль смены стилей -->
+<!-- Модуль смены стилей Данте -->
 <!-- Эффекты стилей (каждый — отдельный файл) -->
-<script src="js/StyleSwitching/effects/trickster.js"></script>
-<script src="js/StyleSwitching/effects/gunslinger.js"></script>
-<script src="js/StyleSwitching/effects/swordmaster.js"></script>
-<script src="js/StyleSwitching/effects/royalguard.js"></script>
+<script src="characters/dante/styles/effects/trickster.js"></script>
+<script src="characters/dante/styles/effects/gunslinger.js"></script>
+<script src="characters/dante/styles/effects/swordmaster.js"></script>
+<script src="characters/dante/styles/effects/royalguard.js"></script>
 
 <!-- Роутер + UI -->
-<script src="js/StyleSwitching/styleEffects.js"></script>
-<script src="js/StyleSwitching/styleSwitching.js"></script>
+<script src="characters/dante/styles/styleEffects.js"></script>
+<script src="characters/dante/styles/styleSwitching.js"></script>
 
 <!-- Главный модуль (последним) -->
 <script src="js/main.js"></script>

@@ -1,7 +1,7 @@
 /* ==============================================================
-   STYLE SWITCHING — модуль смены стилей DE-1 (Dante)
+   ДАНТЕ · STYLE SWITCHING — модуль смены стилей DE-1 (Dante)
    Этап 1: каркас без эффектов.
-   Подключение: в index.html после styleRank.js, перед main.js
+   Подключение: characters/dante/styles/styleSwitching.js после styleEffects.js, перед main.js
    ============================================================== */
 const StyleSwitching = (() => {
   const STYLE_IDS = ['trickster', 'swordmaster', 'gunslinger', 'royalguard'];
@@ -17,12 +17,14 @@ const StyleSwitching = (() => {
   // По умолчанию — Gunslinger
   let currentStyle = 'gunslinger';
 
+  function isDanteActive() {
+    return typeof CharacterRegistry === 'undefined'
+      || CharacterRegistry.getCurrentId() === 'dante';
+  }
+
   // Ссылки на DOM
   let indicatorEl = null;
   let touchButtonsEl = null;
-
-  // Пульс при переключении
-  let pulseTimer = 0;
 
   /* ------------------------------------------------------------
      Инициализация
@@ -42,16 +44,13 @@ const StyleSwitching = (() => {
     document.addEventListener('keydown', onKeyDown, true);
 
     // Проверяем тач-устройство
-    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-    if (isTouch && touchButtonsEl) {
+    if (window.IS_TOUCH && touchButtonsEl) {
       touchButtonsEl.classList.add('visible');
     }
 
     // Стартовый стиль
     applyStyle(currentStyle, { silent: true });
 
-    // Тик для эффектов
-    requestAnimationFrame(tick);
   }
 
   /* ------------------------------------------------------------
@@ -109,6 +108,9 @@ const StyleSwitching = (() => {
      Клавиатура
      ------------------------------------------------------------ */
     function onKeyDown(e) {
+    // Стили и пушки Gunslinger принадлежат Данте — у других героев свои клавиши
+    if (!isDanteActive()) return;
+
     // 1. Смена стиля
     const styleId = KEY_MAP[e.code];
     if (styleId) {
@@ -149,14 +151,11 @@ const StyleSwitching = (() => {
 
     // Меняем
     currentStyle = styleId;
-    StyleEffects.setCurrentStyle(styleId);
     applyStyle(currentStyle);
 
     // Активируем новый
     StyleEffects.onActivate(currentStyle);
 
-    // Пульс на индикаторе
-    pulseTimer = 0.25;
     if (indicatorEl) {
       indicatorEl.classList.add('switch-pulse');
       setTimeout(() => {
@@ -193,52 +192,8 @@ const StyleSwitching = (() => {
      Вызывать из game.js в соответствующих местах.
      ------------------------------------------------------------ */
   function onGameTick(dt) {
-    StyleEffects.onTick(dt, getGameState());
-    if (pulseTimer > 0) pulseTimer -= dt;
-  }
-
-  function onGameShoot() {
-    StyleEffects.onShoot();
-  }
-
-  function onGameSwordSwing() {
-    StyleEffects.onSwordSwing();
-  }
-
-  function onGameDash() {
-    StyleEffects.onDash();
-  }
-
-  /* ------------------------------------------------------------
-     Хелпер: получить состояние игры (только для чтения)
-     ------------------------------------------------------------ */
-  function getGameState() {
-    if (typeof Game === 'undefined' || !Game.publicState) return {};
-    const st = Game.publicState;
-    return {
-      running:       st.running,
-      gameOver:      st.gameOver,
-      swordActive:   st.swordActive,
-      swordCooldown: st.swordCooldown,
-      shieldTime:    st.shieldTime,
-      magnetTime:    st.magnetTime,
-      x2Time:        st.x2Time
-    };
-  }
-
-  /* ------------------------------------------------------------
-     Тик — вызывается из RAF, но пока ничего тяжёлого
-     ------------------------------------------------------------ */
-  let lastTick = 0;
-  function tick(ts) {
-    if (!lastTick) lastTick = ts;
-    const dt = Math.min((ts - lastTick) / 1000, 0.05);
-    lastTick = ts;
-
-    if (getGameState().running) {
-      onGameTick(dt);
-    }
-    requestAnimationFrame(tick);
+    if (!isDanteActive()) return;
+    StyleEffects.onTick(dt, (typeof Game !== 'undefined' && Game.publicState) || null);
   }
 
   /* ------------------------------------------------------------
@@ -249,9 +204,6 @@ const StyleSwitching = (() => {
     switchTo,
     getCurrentStyle: () => currentStyle,
     // Вызывать из game.js:
-    onGameTick,
-    onGameShoot,
-    onGameSwordSwing,
-    onGameDash
+    onGameTick
   };
 })();

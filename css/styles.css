@@ -123,6 +123,8 @@ html, body {
 .menu-screen {
   align-items: center;
   justify-content: center;
+  justify-content: safe center;
+  overflow-y: auto;
   background:
     radial-gradient(circle at 20% 30%, #f0f0f0 1px, transparent 1px) 0 0 / 60px 60px,
     radial-gradient(circle at 80% 60%, #ddd 1px, transparent 1px) 0 0 / 80px 80px,
@@ -166,6 +168,79 @@ html, body {
   width: min(100%, 320px);
   margin: 0 auto;
 }
+
+/* Выбор персонажа */
+.character-picker {
+  width: min(100%, 320px);
+  margin: 0 auto 0.8em;
+}
+.character-picker-title {
+  margin-bottom: 0.4em;
+  color: var(--text-soft);
+  font-size: 0.7em;
+  font-weight: bold;
+  letter-spacing: 0.22em;
+  text-align: center;
+}
+.character-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5em;
+}
+.character-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  min-width: 0;
+  padding: 0.42em 0.52em;
+  border: 2px solid var(--border-mid);
+  background: var(--bg-panel);
+  color: var(--text-dark);
+  font-family: inherit;
+  font-size: 1em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.character-card:hover { background: var(--bg-panel-2); }
+.character-card.active {
+  border-color: var(--char-accent, var(--accent-red-dmc));
+  background: var(--bg-panel-2);
+  box-shadow: 0 0 0 1px var(--char-accent, var(--accent-red-dmc)) inset;
+}
+.character-swatch {
+  flex: 0 0 auto;
+  width: 2em;
+  height: 2em;
+  border: 2px solid var(--sw-light, #cceaff);
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 210deg,
+      var(--sw-main, #444) 0 60%,
+      var(--sw-accent, #ff3344) 60% 82%,
+      var(--sw-light, #cceaff) 82% 100%
+    );
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+}
+.character-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+.character-card-name {
+  font-size: 0.82em;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+}
+.character-card-sub {
+  margin-top: 0.15em;
+  color: var(--text-soft);
+  font-size: 0.55em;
+  line-height: 1.2;
+}
+
 /* ==============================================================
    3. ЛОР
    ============================================================== */
@@ -551,25 +626,6 @@ html, body {
 @keyframes parryPulse {
   from { transform: scale(1); }
   to   { transform: scale(1.08); }
-}
-.laser-heat-buff {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.laser-heat-bar {
-  width: 60px;
-  height: 6px;
-  background: rgba(0,0,0,0.3);
-  border-radius: 3px;
-  overflow: hidden;
-  border: 1px solid rgba(0,0,0,0.2);
-}
-.laser-heat-fill {
-  height: 100%;
-  width: 0%;
-  background: #7fdcff;
-  transition: width 0.1s linear, background 0.2s;
 }
 /* ==============================================================
    8. ОВЕРЛЕИ

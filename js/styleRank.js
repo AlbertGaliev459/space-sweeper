@@ -22,6 +22,8 @@ const StyleRank = (() => {
     decayTimer: 0,
     pulseTimer: 0
   };
+  let elsCache = null;
+  let lastDecayUI = 0;
 
   function getRankName()   { return RANKS[state.rankIndex].name; }
   function getMultiplier() { return SCORE_MULTIPLIERS[state.rankIndex]; }
@@ -77,7 +79,11 @@ const StyleRank = (() => {
     if (state.decayTimer > 0.6 && state.style > 0) {
       state.style = Math.max(0, state.style - DECAY_RATE * dt);
       recalcRank();
-      updateUI();
+      const now = performance.now();
+      if (now - lastDecayUI >= 100) {
+        lastDecayUI = now;
+        updateUI();
+      }
     }
     if (state.pulseTimer > 0) {
       state.pulseTimer -= dt;
@@ -89,10 +95,18 @@ const StyleRank = (() => {
   }
 
   function updateUI() {
-    const hud    = document.getElementById('styleRankHud');
-    const letter = document.getElementById('styleRankLetter');
-    const bar    = document.getElementById('styleRankBar');
-    const combo  = document.getElementById('styleCombo');
+    if (!elsCache) {
+      elsCache = {
+        hud:    document.getElementById('styleRankHud'),
+        letter: document.getElementById('styleRankLetter'),
+        bar:    document.getElementById('styleRankBar'),
+        combo:  document.getElementById('styleCombo')
+      };
+    }
+    const hud = elsCache.hud;
+    const letter = elsCache.letter;
+    const bar = elsCache.bar;
+    const combo = elsCache.combo;
     if (!hud || !letter || !bar || !combo) return;
 
     hud.className = 'style-rank-hud rank-' + getRankName();
